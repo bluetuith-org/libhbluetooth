@@ -1,0 +1,12 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>HBluetoothLib.Base</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="DotNext" />
+    <PackageReference Include="DotNext.Threading" />
+    <PackageReference Include="DotNext.Unsafe" />
+    <PackageReference Include="ProtoPromise" />
+  </ItemGroup>
+</Project>

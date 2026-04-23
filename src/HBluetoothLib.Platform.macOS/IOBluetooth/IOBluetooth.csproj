@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-macos</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>true</ImplicitUsings>
+    <IsBindingProject>true</IsBindingProject>
+    <IsTrimmable>true</IsTrimmable>
+    <RootNamespace>IOBluetooth</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ObjcBindingApiDefinition Include="ApiDefinition.cs" />
+    <ObjcBindingCoreSource Include="StructsAndEnums.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ObjcBindingApiDefinition Include="Shim/ApiDefinition.cs" />
+    <ObjcBindingCoreSource Include="Shim/StructsAndEnums.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <XcodeProject Include="Shim/BluetoothShim/BluetoothShim.xcodeproj" SchemeName="BluetoothShim" />
+  </ItemGroup>
+  <ItemGroup>
+    <NativeLibrary Include="$(IntermediateOutputPath)objcshim.o" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Update="CSharpier.MsBuild">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\HBluetoothLib.Base\HBluetoothLib.Base.csproj" />
+  </ItemGroup>
+</Project>

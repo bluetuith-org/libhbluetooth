@@ -1,0 +1,40 @@
+<Project>
+  <PropertyGroup>
+    <IsAppExtension>true</IsAppExtension>
+    <IsAppExtension Condition=" '$(BuildLibrary)' == 'false' ">false</IsAppExtension>
+    <ApplicationVersion>$(AssemblyVersion)</ApplicationVersion>
+    <ApplicationId>com.libhbluetooth.library</ApplicationId>
+    <GenerateApplicationManifest>true</GenerateApplicationManifest>
+    <SupportedOSPlatformVersion>12.4</SupportedOSPlatformVersion>
+  </PropertyGroup>
+  <PropertyGroup>
+    <DebugType>none</DebugType>
+    <AutoreleasePoolSupport>true</AutoreleasePoolSupport>
+    <CreatePackage>false</CreatePackage>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <EnableCodeSigning>true</EnableCodeSigning>
+    <CodeSigningKey>-</CodeSigningKey>
+    <CodeSignEntitlements>..\HBluetoothLib.Platform.macOS\Entitlements.plist</CodeSignEntitlements>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <EnableCodeSigning>true</EnableCodeSigning>
+    <CodeSigningKey>Mac Developer</CodeSigningKey>
+    <CodeSignEntitlements>..\HBluetoothLib.Platform.macOS\Entitlements.plist</CodeSignEntitlements>
+  </PropertyGroup>
+  <ItemGroup>
+    <PartialAppManifest Include="..\HBluetoothLib.Platform.macOS\PartialManifest.plist" />
+  </ItemGroup>
+  <ItemGroup>
+    <LinkerArgument Include="$(IntermediateOutputPath)objcshim.o" />
+    <LinkerArgument Include="-framework" />
+    <LinkerArgument Include="IOBluetooth" />
+    <LinkerArgument Include="-Wl,-merge_framework,BluetoothShim" />
+  </ItemGroup>
+  <ItemGroup Condition=" '$(BuildLibrary)' == 'true' ">
+    <NativeLibrary Include="$(SolutionRoot)libffi/$(RuntimeIdentifier)/libffi.a" />
+    <LinkerArgument Include="-exported_symbols_list" />
+    <LinkerArgument Include="$(IntermediateOutputPath)native/libhbluetooth.exports" />
+    <LinkerArgument Include="-dynamiclib" />
+  </ItemGroup>
+</Project>

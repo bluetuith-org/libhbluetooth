@@ -1,0 +1,82 @@
+<Project>
+  <Target
+    Name="CleanupExportsList"
+    BeforeTargets="CompileObjCShim"
+    Condition=" '$(BuildLibrary)' == 'true' "
+  >
+    <PropertyGroup>
+      <ExportSymbolsFile>$(IntermediateOutputPath)native/$(_NativeExecutableName).exports</ExportSymbolsFile>
+      <AdditionalSymbolsFile>$(SolutionRoot)libffi/$(RuntimeIdentifier)/exports.list</AdditionalSymbolsFile>
+    </PropertyGroup>
+    <ReadLinesFromFile File="$(ExportSymbolsFile)">
+      <Output TaskParameter="Lines" ItemName="CurrentExportedSymbols" />
+    </ReadLinesFromFile>
+    <ReadLinesFromFile File="$(AdditionalSymbolsFile)">
+      <Output TaskParameter="Lines" ItemName="AdditionalSymbols" />
+    </ReadLinesFromFile>
+    <ItemGroup>
+      <CurrentExportedSymbols
+        Remove="@(CurrentExportedSymbols)"
+        Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(CurrentExportedSymbols.Identity)', '^(?!_$(ExportSymbolPrefix)).*'))"
+      />
+      <CurrentExportedSymbols Include="@(AdditionalSymbols)" />
+    </ItemGroup>
+    <WriteLinesToFile
+      File="$(ExportSymbolsFile)"
+      Lines="@(CurrentExportedSymbols)"
+      Overwrite="true"
+    />
+  </Target>
+  <Target Name="CompileObjCShim" BeforeTargets="_LinkNativeExecutable">
+    <PropertyGroup>
+      <ExportSymbolsFile>$(IntermediateOutputPath)native/$(_NativeExecutableName).exports</ExportSymbolsFile>
+      <CompileFile>$(MSBuildThisFileDirectory)objcshim/objcshim.mm</CompileFile>
+      <CompileFileOutput>$(IntermediateOutputPath)objcshim.o</CompileFileOutput>
+      <Arch Condition="'$(RuntimeIdentifier)' == 'osx-x64'">x86_64</Arch>
+      <Arch Condition="'$(RuntimeIdentifier)' == 'osx-arm64'">arm64</Arch>
+      <CompileFlags>-mmacosx-version-min=$(SupportedOSPlatformVersion) -arch $(Arch) -isysroot $(_SdkRoot) -I$(_XamarinIncludeDirectory)</CompileFlags>
+      <FileToCompileFlags>-c $(CompileFile)</FileToCompileFlags>
+      <OutputFileFlags>-o $(CompileFileOutput)</OutputFileFlags>
+      <CombinedFlags>$(CompileFlags) $(FileToCompileFlags) $(OutputFileFlags)</CombinedFlags>
+    </PropertyGroup>
+    <Exec Command="xcrun clang++ $(CombinedFlags)" />
+  </Target>
+  <Target
+    Name="ModifyLinkerArguments"
+    BeforeTargets="_LinkNativeExecutable"
+    AfterTargets="CompileObjCShim"
+    Condition=" '$(BuildLibrary)' == 'true' "
+  >
+    <WriteLinesToFile
+      File="$(IntermediateOutputPath)mtouch-symbols.list"
+      Lines=""
+      Overwrite="true"
+    />
+    <ItemGroup>
+      <_NativeReferences
+        Remove="@(_NativeReferences)"
+        Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(_NativeReferences.Identity)', '(.*MonoBundle.*)'))"
+      />
+      <_AllLinkerFlags
+        Remove="@(_AllLinkerFlags)"
+        Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(_AllLinkerFlags.Identity)', '(.*-rpath.*|@executable_path.*)'))"
+      />
+    </ItemGroup>
+  </Target>
+  <Target Name="MoveDylib" AfterTargets="Publish" Condition=" '$(BuildLibrary)' == 'true' ">
+    <PropertyGroup>
+      <BinDir>$(MSBuildProjectDirectory)\bin\</BinDir>
+      <OutputDir>$(BinDir)builds\$(RuntimeIdentifier)\</OutputDir>
+    </PropertyGroup>
+    <MakeDir
+      Directories="$(OutputDir)"
+      Condition=" $([MSBuild]::DirectoryExists($(OutputDir))) == 'false' "
+    />
+    <Copy
+      SourceFiles="$(_IntermediateNativeLibraryDir)$(_NativeExecutableName)"
+      DestinationFiles="$(OutputDir)$(_NativeExecutableName).dylib"
+    />
+    <Exec Command="strip -no_code_signature_warning -x $(OutputDir)$(_NativeExecutableName).dylib" />
+    <Exec Command="codesign --force -s - $(OutputDir)$(_NativeExecutableName).dylib" />
+  </Target>
+</Project>

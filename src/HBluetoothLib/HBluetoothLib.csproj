@@ -1,0 +1,55 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Title>libhbluetooth</Title>
+    <Description>Bluetooth classic cross-platform library</Description>
+    <Copyright>Copyright (c) 2026 bluetuith-org.</Copyright>
+    <Authors>darkhz</Authors>
+    <Product>libhbluetooth</Product>
+    <AssemblyName>libhbluetooth</AssemblyName>
+    <PackageProjectUrl>https://github.com/bluetuith-org/hbluetoothlib</PackageProjectUrl>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <SignAssembly>False</SignAssembly>
+    <MinVerTagPrefix>v</MinVerTagPrefix>
+    <MinVerIgnoreHeight>true</MinVerIgnoreHeight>
+    <ExportSymbolPrefix>hb</ExportSymbolPrefix>
+    <OutputType>Exe</OutputType>
+    <OutputType Condition=" '$(BuildLibrary)' == 'true' ">Library</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup Condition=" '$(BuildLibrary)' == 'true' ">
+    <Compile Remove="Debug\**" />
+    <EmbeddedResource Remove="Debug\**" />
+    <None Remove="Debug\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="DotNext.Unsafe" />
+    <PackageReference Include="MinVer">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <PropertyGroup>
+    <IlcGenerateMstatFile>true</IlcGenerateMstatFile>
+    <IlcGenerateDgmlFile>true</IlcGenerateDgmlFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HBluetoothLib.Base\HBluetoothLib.Base.csproj" />
+    <ProjectReference
+      Include="..\HBluetoothLib.Platform.macOS\HBluetoothLib.Platform.macOS.csproj"
+      Condition="$(IsOSX) == 'true'"
+    />
+    <ProjectReference
+      Include="..\HBluetoothLib.Platform.Windows\HBluetoothLib.Platform.Windows.csproj"
+      Condition="$(IsWindows) == 'true'"
+    />
+    <ProjectReference Include="..\HBluetoothLib.Platform\HBluetoothLib.Platform.csproj" />
+  </ItemGroup>
+
+  <Import Project="HBluetoothLib.props" />
+  <Import Project="HBluetoothLib.targets" />
+</Project>

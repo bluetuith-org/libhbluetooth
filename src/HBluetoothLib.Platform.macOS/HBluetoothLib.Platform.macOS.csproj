@@ -1,0 +1,40 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>HBluetoothLib.Platform.macOS</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="IOBluetooth\**" />
+    <Compile Remove="objcshim\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Remove="IOBluetooth\**" />
+    <EmbeddedResource Remove="objcshim\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <ImageAsset Remove="IOBluetooth\**" />
+    <ImageAsset Remove="objcshim\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <InterfaceDefinition Remove="IOBluetooth\**" />
+    <InterfaceDefinition Remove="objcshim\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Remove="IOBluetooth\**" />
+    <None Remove="objcshim\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\HBluetoothLib.Base\HBluetoothLib.Base.csproj" />
+    <ProjectReference Include="..\HBluetoothLib.Obex\HBluetoothLib.Obex.csproj" />
+    <ProjectReference Include="..\HBluetoothLib.Platform\HBluetoothLib.Platform.csproj" />
+    <ProjectReference Include="IOBluetooth\IOBluetooth.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Update="CSharpier.MsBuild">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="DotNext" />
+    <PackageReference Include="DotNext.IO" />
+    <PackageReference Include="ProtoPromise" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,16 @@
+<Project>
+  <PropertyGroup>
+    <WarningsNotAsErrors>IL3000;CsWinRT1028</WarningsNotAsErrors>
+    <PublishWmiLightStaticallyLinked>true</PublishWmiLightStaticallyLinked>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WmiLight" />
+  </ItemGroup>
+  <ItemGroup>
+    <NativeLibrary
+      Include="$(SolutionRoot)libffi/$(RuntimeIdentifier)/libffi.lib"
+      Condition=" '$(BuildLibrary)' == 'true' "
+    />
+  </ItemGroup>
+</Project>

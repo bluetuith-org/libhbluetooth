@@ -1,0 +1,27 @@
+<Project>
+  <Target Name="AppendExports" BeforeTargets="LinkNative" Condition=" '$(BuildLibrary)' == 'true' ">
+    <PropertyGroup>
+      <SymbolsToExportFile>$(SolutionRoot)libffi/$(RuntimeIdentifier)/exports.def</SymbolsToExportFile>
+      <SymbolsAllText>$([System.IO.File]::ReadAllText('$(SymbolsToExportFile)'))</SymbolsAllText>
+      <ExportsFileText>$([System.IO.File]::ReadAllText('$(ExportsFile)'))</ExportsFileText>
+      <CombinedText>$(ExportsFileText)$([System.Text.RegularExpressions.Regex]::Replace($(SymbolsAllText), '.*EXPORTS.*\n', '', RegexOptions.Multiline))</CombinedText>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(ExportsFile)" Lines="$(CombinedText)" Overwrite="true" />
+  </Target>
+
+  <Target Name="MoveDll" AfterTargets="Publish" Condition=" '$(BuildLibrary)' == 'true' ">
+    <PropertyGroup>
+      <BinDir>$(MSBuildProjectDirectory)\bin\</BinDir>
+      <OutputDir>$(BinDir)builds\$(RuntimeIdentifier)\</OutputDir>
+    </PropertyGroup>
+    <MakeDir
+      Directories="$(OutputDir)"
+      Condition=" $([MSBuild]::DirectoryExists($(OutputDir))) == 'false' "
+    />
+    <Move
+      SourceFiles="$(PublishDir)$(AssemblyName).dll"
+      DestinationFolder="$(OutputDir)"
+      ContinueOnError="false"
+    />
+  </Target>
+</Project>

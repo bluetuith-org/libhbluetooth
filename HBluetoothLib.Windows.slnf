@@ -1,0 +1,12 @@
+{
+  "solution": {
+    "path": "HBluetoothLib.slnx",
+    "projects": [
+      "src\\HBluetoothLib.Base\\HBluetoothLib.Base.csproj",
+      "src\\HBluetoothLib.Obex\\HBluetoothLib.Obex.csproj",
+      "src\\HBluetoothLib.Platform.Windows\\HBluetoothLib.Platform.Windows.csproj",
+      "src\\HBluetoothLib.Platform\\HBluetoothLib.Platform.csproj",
+      "src\\HBluetoothLib\\HBluetoothLib.csproj"
+    ]
+  }
+}

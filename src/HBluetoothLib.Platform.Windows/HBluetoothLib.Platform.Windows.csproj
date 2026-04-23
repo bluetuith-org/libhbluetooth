@@ -1,0 +1,26 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>HBluetoothLib.Platform.Windows</RootNamespace>
+  </PropertyGroup>
+  <PropertyGroup>
+    <CsWinRTWindowsMetadata>sdk</CsWinRTWindowsMetadata>
+    <CsWinRTAotWarningLevel>2</CsWinRTAotWarningLevel>
+    <CsWinRTAotOptimizerEnabled>True</CsWinRTAotOptimizerEnabled>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\HBluetoothLib.Base\HBluetoothLib.Base.csproj" />
+    <ProjectReference Include="..\HBluetoothLib.Obex\HBluetoothLib.Obex.csproj" />
+    <ProjectReference Include="..\HBluetoothLib.Platform\HBluetoothLib.Platform.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="DotNext" />
+    <PackageReference Include="Microsoft.Windows.CsWin32">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Windows.CsWinRT" />
+    <PackageReference Include="Nefarius.Utilities.Bluetooth" />
+    <PackageReference Include="Nefarius.Utilities.DeviceManagement" />
+  </ItemGroup>
+  <Import Project="WindowsLibrary.props" />
+</Project>

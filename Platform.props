@@ -1,0 +1,10 @@
+<Project>
+  <Import
+    Project="src\HBluetoothLib.Platform.macOS\MacOsGlobal.props"
+    Condition="$(IsOSX) == 'true'"
+  />
+  <Import
+    Project="src\HBluetoothLib.Platform.Windows\WindowsGlobal.props"
+    Condition="$(IsWindows) == 'true'"
+  />
+</Project>

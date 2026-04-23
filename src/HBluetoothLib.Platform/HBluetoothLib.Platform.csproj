@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>HBluetoothLib.Platform</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="DotNext.Unsafe" />
+    <PackageReference Include="NightOwl.MixERP.Net.VCards" />
+    <PackageReference Include="ProtoPromise" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\HBluetoothLib.Base\HBluetoothLib.Base.csproj" />
+    <ProjectReference Include="..\HBluetoothLib.Obex\HBluetoothLib.Obex.csproj" />
+  </ItemGroup>
+</Project>

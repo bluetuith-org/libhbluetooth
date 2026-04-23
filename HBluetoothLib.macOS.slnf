@@ -1,0 +1,13 @@
+﻿{
+  "solution": {
+    "path": "HBluetoothLib.slnx",
+    "projects": [
+      "src\\HBluetoothLib.Base\\HBluetoothLib.Base.csproj",
+      "src\\HBluetoothLib.Obex\\HBluetoothLib.Obex.csproj",
+      "src\\HBluetoothLib.Platform.macOS\\HBluetoothLib.Platform.macOS.csproj",
+      "src\\HBluetoothLib.Platform.macOS\\IOBluetooth\\IOBluetooth.csproj",
+      "src\\HBluetoothLib.Platform\\HBluetoothLib.Platform.csproj",
+      "src\\HBluetoothLib\\HBluetoothLib.csproj"
+    ]
+  }
+}

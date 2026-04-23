@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/HBluetoothLib.Base/HBluetoothLib.Base.csproj" />
+    <Project Path="src/HBluetoothLib.Obex/HBluetoothLib.Obex.csproj" />
+    <Project Path="src/HBluetoothLib.Platform.macOS/HBluetoothLib.Platform.macOS.csproj" />
+    <Project Path="src/HBluetoothLib.Platform.macOS/IOBluetooth/IOBluetooth.csproj" />
+    <Project
+      Path="src/HBluetoothLib.Platform.Windows/HBluetoothLib.Platform.Windows.csproj"
+      Id="58d7e1aa-28e0-4c48-94ac-376395b0be0f"
+    />
+    <Project Path="src/HBluetoothLib.Platform/HBluetoothLib.Platform.csproj" />
+  </Folder>
+  <Project Path="src/HBluetoothLib/HBluetoothLib.csproj" />
+</Solution>
