@@ -1,7 +1,6 @@
 using System.Buffers.Binary;
-using System.Runtime.CompilerServices;
 using DotNext.Numerics;
-using HBluetoothLib.Base.Generic;
+using HBluetoothLib.Base.Logging;
 
 namespace IOBluetooth;
 

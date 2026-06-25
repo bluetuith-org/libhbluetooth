@@ -85,15 +85,29 @@ public static class HostControllerExtensions
         {
             const int baseDataValue = 4;
 
+            bool? powered =
+                adapterEventData.Powered < baseDataValue
+                    ? null
+                    : (adapterEventData.Powered is >= baseDataValue and > baseDataValue);
+
+            bool? discoverable =
+                adapterEventData.Discoverable < baseDataValue
+                    ? null
+                    : (adapterEventData.Discoverable is >= baseDataValue and > baseDataValue);
+
+            bool? discovering =
+                adapterEventData.Discovering < baseDataValue
+                    ? null
+                    : (adapterEventData.Discovering is >= baseDataValue and > baseDataValue);
+
             return new AdapterData()
             {
                 Address = address,
 
-                IsPowered = adapterEventData.Powered is >= baseDataValue and > baseDataValue,
-                IsDiscoverable =
-                    adapterEventData.Discoverable is >= baseDataValue and > baseDataValue,
-                IsDiscovering =
-                    adapterEventData.Discovering is >= baseDataValue and > baseDataValue,
+                IsPowered = powered,
+                IsPairable = powered,
+                IsDiscoverable = discoverable,
+                IsDiscovering = discovering,
             };
         }
     }

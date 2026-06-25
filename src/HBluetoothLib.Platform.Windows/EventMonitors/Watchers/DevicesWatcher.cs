@@ -2,6 +2,7 @@
 using HBluetoothLib.Base.Events;
 using HBluetoothLib.Base.Events.EventMonitors;
 using HBluetoothLib.Base.Generic;
+using HBluetoothLib.Base.Logging;
 using Windows.Devices.Enumeration;
 using Timer = System.Timers.Timer;
 

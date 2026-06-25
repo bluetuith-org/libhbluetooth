@@ -1,7 +1,7 @@
 using System.IO.Pipelines;
 using DotNext.Threading.Tasks;
 using HBluetoothLib.Base.Errors;
-using HBluetoothLib.Base.Generic;
+using HBluetoothLib.Base.Logging;
 using HBluetoothLib.Base.Models;
 using HBluetoothLib.Base.Sockets;
 using HBluetoothLib.Platform.macOS.Devices;

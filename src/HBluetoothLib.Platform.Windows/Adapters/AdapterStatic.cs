@@ -1,4 +1,4 @@
-﻿using HBluetoothLib.Base.Generic;
+﻿using HBluetoothLib.Base.Logging;
 using HBluetoothLib.Platform.Windows.PnP;
 using Microsoft.Win32;
 

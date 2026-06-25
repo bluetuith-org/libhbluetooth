@@ -1,6 +1,6 @@
 using DotNext.Threading;
 using HBluetoothLib.Base.Errors;
-using HBluetoothLib.Base.Generic;
+using HBluetoothLib.Base.Logging;
 using HBluetoothLib.Base.Models;
 
 namespace HBluetoothLib.Base.Events.EventMonitors;

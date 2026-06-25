@@ -1,6 +1,6 @@
 using HBluetoothLib.Base.Errors;
 using HBluetoothLib.Base.Events.EventMonitors;
-using HBluetoothLib.Base.Generic;
+using HBluetoothLib.Base.Logging;
 using IOBluetooth;
 using IOBluetooth.Shim;
 using EventAction = HBluetoothLib.Base.Events.EventAction;

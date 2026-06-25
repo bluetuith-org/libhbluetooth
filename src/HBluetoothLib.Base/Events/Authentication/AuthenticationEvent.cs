@@ -4,6 +4,7 @@ using HBluetoothLib.Base.Errors;
 using HBluetoothLib.Base.Events.EventMonitors;
 using HBluetoothLib.Base.Generic;
 using HBluetoothLib.Base.Helpers;
+using HBluetoothLib.Base.Logging;
 
 namespace HBluetoothLib.Base.Events.Authentication;
 

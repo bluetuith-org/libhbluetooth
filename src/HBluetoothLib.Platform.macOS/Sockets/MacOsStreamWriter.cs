@@ -1,7 +1,7 @@
 using System.Buffers;
 using System.Buffers.Binary;
 using DotNext.Buffers;
-using HBluetoothLib.Base.Generic;
+using HBluetoothLib.Base.Logging;
 using HBluetoothLib.Base.Sockets;
 using IOBluetooth;
 using Proto.Promises;

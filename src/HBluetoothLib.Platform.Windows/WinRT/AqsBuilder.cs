@@ -1,5 +1,6 @@
 ﻿using DotNext.Buffers;
 using HBluetoothLib.Base.Generic;
+using HBluetoothLib.Base.Logging;
 using HBluetoothLib.Base.Models;
 using Windows.Devices.Bluetooth;
 using Windows.Devices.Enumeration;

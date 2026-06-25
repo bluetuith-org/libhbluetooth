@@ -1,5 +1,5 @@
 ﻿using HBluetoothLib.Base.Errors;
-using HBluetoothLib.Base.Generic;
+using HBluetoothLib.Base.Logging;
 using HBluetoothLib.Base.Sockets;
 using Proto.Promises;
 using Windows.Devices.Bluetooth.Rfcomm;

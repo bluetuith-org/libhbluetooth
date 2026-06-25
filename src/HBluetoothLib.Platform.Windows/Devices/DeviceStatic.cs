@@ -1,7 +1,7 @@
 ﻿using System.Globalization;
 using System.Runtime.CompilerServices;
 using HBluetoothLib.Base.Errors;
-using HBluetoothLib.Base.Generic;
+using HBluetoothLib.Base.Logging;
 using HBluetoothLib.Base.Models;
 using HBluetoothLib.Platform.Windows.Adapters;
 using HBluetoothLib.Platform.Windows.PnP;

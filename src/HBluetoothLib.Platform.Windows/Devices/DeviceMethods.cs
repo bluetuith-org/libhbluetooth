@@ -1,6 +1,6 @@
 ﻿using System.Net.NetworkInformation;
 using HBluetoothLib.Base.Errors;
-using HBluetoothLib.Base.Generic;
+using HBluetoothLib.Base.Logging;
 using HBluetoothLib.Base.Models;
 using HBluetoothLib.Platform.Windows.Devices.Connection;
 using HBluetoothLib.Platform.Windows.Devices.Pairing;

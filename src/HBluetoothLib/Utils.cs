@@ -1,6 +1,5 @@
 using System.Runtime.InteropServices;
 using HBluetoothLib.Base.Errors;
-using HBluetoothLib.Base.Models;
 using BluetoothAddress = HBluetoothLib.Base.Models.BluetoothAddress;
 
 namespace HBluetoothLib;

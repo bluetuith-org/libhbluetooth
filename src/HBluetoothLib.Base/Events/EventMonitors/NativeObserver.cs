@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using DotNext.Collections.Generic;
 using HBluetoothLib.Base.Events.Authentication;
 using HBluetoothLib.Base.Generic;
+using HBluetoothLib.Base.Logging;
 using HBluetoothLib.Base.Models;
 
 namespace HBluetoothLib.Base.Events.EventMonitors;

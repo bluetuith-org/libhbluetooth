@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using DotNext.Buffers;
 using HBluetoothLib.Base.Generic;
+using HBluetoothLib.Base.Logging;
 
 namespace HBluetoothLib.Base.Models;
 

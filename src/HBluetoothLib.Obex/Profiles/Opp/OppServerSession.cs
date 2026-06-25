@@ -1,7 +1,7 @@
 using HBluetoothLib.Base.Errors;
 using HBluetoothLib.Base.Events;
 using HBluetoothLib.Base.Events.EventMonitors;
-using HBluetoothLib.Base.Generic;
+using HBluetoothLib.Base.Logging;
 using HBluetoothLib.Obex.Global.Session;
 using HBluetoothLib.Obex.Headers;
 using HBluetoothLib.Obex.Packet;

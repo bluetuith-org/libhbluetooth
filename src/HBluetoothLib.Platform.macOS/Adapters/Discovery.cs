@@ -4,6 +4,7 @@ using HBluetoothLib.Base.Events;
 using HBluetoothLib.Base.Events.EventMonitors;
 using HBluetoothLib.Base.Generic;
 using HBluetoothLib.Base.Helpers;
+using HBluetoothLib.Base.Logging;
 using HBluetoothLib.Base.Models;
 using IOBluetooth;
 using Proto.Promises;

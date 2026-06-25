@@ -1,6 +1,7 @@
 ﻿using HBluetoothLib.Base.Errors;
 using HBluetoothLib.Base.Generic;
 using HBluetoothLib.Base.Helpers;
+using HBluetoothLib.Base.Logging;
 using HBluetoothLib.Platform.Windows.WinRT;
 using Windows.Devices.Bluetooth;
 using Windows.Media.Audio;

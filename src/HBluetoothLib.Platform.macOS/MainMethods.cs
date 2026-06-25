@@ -2,20 +2,16 @@
 using System.Runtime.InteropServices;
 using CoreFoundation;
 using HBluetoothLib.Base.Errors;
-using HBluetoothLib.Base.Events.Authentication;
 using HBluetoothLib.Base.Events.EventMonitors;
-using HBluetoothLib.Base.Generic;
+using HBluetoothLib.Base.Logging;
 using HBluetoothLib.Base.Models;
 using HBluetoothLib.Obex.Global;
-using HBluetoothLib.Obex.Profiles.Opp;
 using HBluetoothLib.Platform.macOS.Adapters;
 using HBluetoothLib.Platform.macOS.Devices;
 using HBluetoothLib.Platform.macOS.EventMonitors;
 using HBluetoothLib.Platform.macOS.Obex;
-using IOBluetooth;
 using IOBluetooth.Shim;
 using Proto.Promises;
-using EventAction = HBluetoothLib.Base.Events.EventAction;
 
 namespace HBluetoothLib.Platform.macOS;
 

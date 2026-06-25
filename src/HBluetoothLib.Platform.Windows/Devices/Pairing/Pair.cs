@@ -2,7 +2,7 @@
 using HBluetoothLib.Base.Errors;
 using HBluetoothLib.Base.Events.Authentication;
 using HBluetoothLib.Base.Events.EventMonitors;
-using HBluetoothLib.Base.Generic;
+using HBluetoothLib.Base.Logging;
 using HBluetoothLib.Base.Models;
 using HBluetoothLib.Platform.Windows.WinRT;
 using Windows.Devices.Bluetooth;

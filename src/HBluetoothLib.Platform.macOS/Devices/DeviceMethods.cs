@@ -1,6 +1,6 @@
 using HBluetoothLib.Base.Errors;
-using HBluetoothLib.Base.Generic;
 using HBluetoothLib.Base.Helpers;
+using HBluetoothLib.Base.Logging;
 using HBluetoothLib.Base.Models;
 using IOBluetooth;
 using IOBluetooth.Shim;
