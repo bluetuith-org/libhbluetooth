@@ -81,10 +81,11 @@ public class MacOsSocket : RfcommChannelDelegate, ISocket
         if (!device.IsConnected)
         {
             var callBack = new ConnectionAsyncCallBack();
-            var conn = device.OpenConnection(callBack);
+            var openConnectionResult = device.OpenConnection(callBack);
 
-            if (conn != 0 || !callBack.GetConnectionStatus())
-                return DeviceErrors.NotConnected;
+            var error = callBack.ResolveConnectionStatus(openConnectionResult);
+            if (error != HbSuccess.Ok)
+                return error;
         }
 
         var serviceRecord = device.GetServiceRecordForUuid(nativeUuid);

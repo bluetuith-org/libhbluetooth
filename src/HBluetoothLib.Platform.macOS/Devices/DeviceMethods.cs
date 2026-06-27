@@ -36,13 +36,9 @@ public sealed class DeviceMethods(MainMethods main) : IDeviceMethods
         {
             var callback = new ConnectionAsyncCallBack();
 
-            device.OpenConnection(callback);
+            var openConnectionResult = device.OpenConnection(callback);
 
-            return AsyncTaskHelper.RunSync(callback, static cb => cb.GetConnectionStatus())
-                ? HbSuccess.Ok
-                : DeviceErrors.NotConnected.WithAdditionalInformation(
-                    "The connection request has timed out"
-                );
+            return callback.ResolveConnectionStatus(openConnectionResult);
         }
         catch (Exception e)
         {
@@ -125,13 +121,14 @@ public sealed class DeviceMethods(MainMethods main) : IDeviceMethods
     private static async Promise<bool> CheckDisconnectedAsync(BluetoothDevice d)
     {
         var timeout = new Timeout(TimeSpan.FromSeconds(10));
+        var waitTimeSpan = TimeSpan.FromMilliseconds(500);
 
         while (!timeout.IsExpired)
         {
             if (!d.IsConnected)
                 break;
 
-            await Promise.Delay(timeout);
+            await Promise.Delay(waitTimeSpan);
         }
 
         return !d.IsConnected;
@@ -214,15 +211,52 @@ public sealed class DeviceMethods(MainMethods main) : IDeviceMethods
 
 internal class ConnectionAsyncCallBack : BluetoothDeviceAsyncCallbacks
 {
-    private readonly ManualResetEventSlim _mre = new();
+    private readonly Promise<int>.Deferred _promise = Promise<int>.NewDeferred();
 
     public override void ConnectionComplete(BluetoothDevice device, int status)
     {
-        _mre.Set();
+        _promise.Resolve(status);
     }
 
-    public bool GetConnectionStatus()
+    public HbError ResolveConnectionStatus(int openConnectionStatus)
     {
-        return _mre.Wait(TimeSpan.FromSeconds(10));
+        if (openConnectionStatus != 0)
+        {
+            return DeviceErrors.NotConnected.WithAdditionalInformation(
+                $"Could not open connection: result was {openConnectionStatus}"
+            );
+        }
+
+        var waited = GetConnectionStatus(out var connectionCompleteStatus);
+        if (!waited)
+        {
+            return DeviceErrors.NotConnected.WithAdditionalInformation(
+                "The connection request has timed out"
+            );
+        }
+
+        if (connectionCompleteStatus != 0)
+        {
+            return DeviceErrors.NotConnected.WithAdditionalInformation(
+                $"Connection result was {connectionCompleteStatus}"
+            );
+        }
+
+        return HbSuccess.Ok;
+    }
+
+    public bool GetConnectionStatus(out int status)
+    {
+        status = 0;
+        var waited = _promise.Promise.TryWaitForResultNoThrow(
+            TimeSpan.FromSeconds(10),
+            out var container
+        );
+        if (waited)
+        {
+            status = container.Value;
+        }
+
+        return waited;
     }
 }
