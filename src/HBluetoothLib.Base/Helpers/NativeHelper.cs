@@ -84,7 +84,7 @@ public static class NativeHelper
         out uint serviceUuidCount
     )
     {
-        if (services == null)
+        if (services == null || services.Length == 0)
         {
             if (serviceUuids != null)
             {
@@ -108,14 +108,10 @@ public static class NativeHelper
                 NativeMemory.Realloc(serviceUuids, (nuint)(services.Length * sizeof(Guid)));
         }
 
-        var span = new Span<Guid>(serviceUuids, (int)serviceUuidCount);
         for (var i = 0; i < services.Length; i++)
         {
-            _ = GuidHelper.ParseBluetoothServiceUuid(services[i], out var guid);
-            services[i] = guid;
+            serviceUuids[i] = services[i];
         }
-
-        services.AsSpan().CopyTo(span);
 
         return serviceUuids;
     }
