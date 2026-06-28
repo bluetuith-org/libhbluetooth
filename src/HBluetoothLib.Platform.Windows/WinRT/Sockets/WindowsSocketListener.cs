@@ -62,18 +62,25 @@ public partial class WindowsSocketListener(SocketListenerOptions options) : ISoc
 
         _disposed = true;
 
-        _serviceProvider?.StopAdvertising();
-        _serviceProvider = null;
-
-        if (_socketListener != null)
+        try
         {
-            _socketListener.ConnectionReceived -= SocketListenerOnConnectionReceived;
+            _serviceProvider?.StopAdvertising();
+            _serviceProvider = null;
+
+            if (_socketListener != null)
+            {
+                _socketListener.ConnectionReceived -= SocketListenerOnConnectionReceived;
+            }
+
+            if (disposing)
+            {
+                _socketListener?.Dispose();
+                _socketListener = null;
+            }
         }
-
-        if (disposing)
+        catch
         {
-            _socketListener?.Dispose();
-            _socketListener = null;
+            // ignored
         }
     }
 }

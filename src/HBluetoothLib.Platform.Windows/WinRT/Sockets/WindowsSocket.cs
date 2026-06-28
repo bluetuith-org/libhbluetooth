@@ -163,24 +163,31 @@ public partial class WindowsSocket : ISocket
 
         _disposed = true;
 
-        if (Device != null)
+        try
         {
-            Device.ConnectionStatusChanged -= DeviceOnConnectionStatusChanged;
+            if (Device != null)
+            {
+                Device.ConnectionStatusChanged -= DeviceOnConnectionStatusChanged;
+            }
+
+            if (disposing)
+            {
+                Device?.Dispose();
+                Device = null!;
+
+                Writer?.Dispose();
+                Writer = null!;
+
+                Reader?.Dispose();
+                Reader = null;
+
+                _socket?.Dispose();
+                _socket = null!;
+            }
         }
-
-        if (disposing)
+        catch
         {
-            Device?.Dispose();
-            Device = null!;
-
-            Writer?.Dispose();
-            Writer = null!;
-
-            Reader?.Dispose();
-            Reader = null;
-
-            _socket?.Dispose();
-            _socket = null!;
+            // ignored
         }
     }
 }

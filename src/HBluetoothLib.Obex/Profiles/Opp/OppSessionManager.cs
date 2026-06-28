@@ -2,12 +2,14 @@ using DotNext.Threading;
 using HBluetoothLib.Base.Errors;
 using HBluetoothLib.Base.Events;
 using HBluetoothLib.Base.Events.EventMonitors;
+using HBluetoothLib.Base.Generic;
 using HBluetoothLib.Base.Helpers;
 using HBluetoothLib.Base.Logging;
 using HBluetoothLib.Base.Models;
 using HBluetoothLib.Obex.Global;
 using HBluetoothLib.Obex.Global.Session;
 using Proto.Promises;
+using Timer = System.Timers.Timer;
 
 namespace HBluetoothLib.Obex.Profiles.Opp;
 
@@ -110,15 +112,22 @@ public sealed class OppSessionManager
         private readonly AsyncLock _oppServerLock = AsyncLock.Semaphore(new SemaphoreSlim(1, 1));
         private string _destinationDirectory;
 
-        private Atomic<bool> _shouldAutoStart;
-        private Atomic<bool> _hasStarted;
-        private Atomic<BluetoothAddress> _adapterAddress;
+        private AtomicValue<bool> _shouldAutoStart;
+        private AtomicValue<bool> _hasStarted;
+        private AtomicValue<bool> _stateToSet;
+        private AtomicValue<BluetoothAddress> _adapterAddress;
+
+        private readonly Timer _timer;
 
         public OppSystemMonitor(OppSessionManager sessionManager, IObexManager manager)
             : base(manager.Monitor)
         {
             _sessionManager = sessionManager;
             _manager = manager;
+
+            _timer = new Timer(TimeSpan.FromSeconds(1));
+            _timer.Elapsed += Timer_Elapsed;
+            _timer.AutoReset = false;
 
             manager.Monitor.AddObserver(this);
         }
@@ -134,10 +143,9 @@ public sealed class OppSessionManager
                 && _hasStarted.Value
             )
             {
-                AsyncTaskHelper.RunAndForget(
-                    (instance: this, addr: _adapterAddress.Value),
-                    static async t => await t.instance.StopServerAsync(t.addr)
-                );
+                _stateToSet.Value = false;
+                ResetTimer();
+
                 return;
             }
 
@@ -147,10 +155,8 @@ public sealed class OppSessionManager
                 && _shouldAutoStart.Value
             )
             {
-                AsyncTaskHelper.RunAndForget(
-                    (instance: this, addr: _adapterAddress.Value, dst: _destinationDirectory),
-                    static async t => await t.instance.StartServerAsync(t.addr, t.dst)
-                );
+                _stateToSet.Value = true;
+                ResetTimer();
             }
         }
 
@@ -164,7 +170,7 @@ public sealed class OppSessionManager
                 return ObexErrors.OppOperationInProgress;
             }
 
-            var error = await StartServerAsync(address, destinationDirectory);
+            var error = await StartServerAsync(address, false, destinationDirectory);
             if (error == HbSuccess.Ok)
             {
                 _destinationDirectory = destinationDirectory;
@@ -204,6 +210,7 @@ public sealed class OppSessionManager
 
         private async Promise<HbError> StartServerAsync(
             BluetoothAddress address,
+            bool forceReset,
             string destinationDirectory = ""
         )
         {
@@ -230,12 +237,17 @@ public sealed class OppSessionManager
 
             var sessionId = ObexSessionId.CreateFromAdapterAddress(address);
 
-            if (_sessionManager._sessions.GetServerSession(sessionId, out _, out _))
+            if (_sessionManager._sessions.GetServerSession(sessionId, out var session, out _))
             {
-                return ObexErrors.OppOperationInProgress;
+                if (!forceReset)
+                {
+                    return ObexErrors.OppOperationInProgress;
+                }
+
+                await session.StopAsync();
             }
 
-            return await _sessionManager._sessions.StartAsync(
+            var error = await _sessionManager._sessions.StartAsync(
                 sessionId,
                 new OppServerSession(
                     new OppServerSessionProperties(
@@ -244,6 +256,8 @@ public sealed class OppSessionManager
                     )
                 )
             );
+
+            return error;
         }
 
         private async Promise<HbError> StopServerAsync(BluetoothAddress address)
@@ -254,6 +268,30 @@ public sealed class OppSessionManager
             return await _sessionManager._sessions.StopAsync(
                 ObexSessionId.CreateFromAdapterAddress(address)
             );
+        }
+
+        private void Timer_Elapsed(object sender, System.Timers.ElapsedEventArgs e)
+        {
+            if (_stateToSet.Value)
+            {
+                AsyncTaskHelper.RunAndForget(
+                    (instance: this, addr: _adapterAddress.Value, dst: _destinationDirectory),
+                    static async t => await t.instance.StartServerAsync(t.addr, true, t.dst)
+                );
+            }
+            else
+            {
+                AsyncTaskHelper.RunAndForget(
+                    (instance: this, addr: _adapterAddress.Value),
+                    static async t => await t.instance.StopServerAsync(t.addr)
+                );
+            }
+        }
+
+        private void ResetTimer()
+        {
+            _timer.Stop();
+            _timer.Start();
         }
 
         public override void Stop()
