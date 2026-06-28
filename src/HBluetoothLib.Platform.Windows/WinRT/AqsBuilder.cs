@@ -20,6 +20,29 @@ internal ref struct AqsBuilder(int initialCapacity) : IDisposable
         return holder;
     }
 
+    internal static string CreateForAnyBluetoothDevice()
+    {
+        using var instance = Create(MinimumQuerySize);
+
+        return instance
+            .ValueRef.WriteString(
+                "System.Devices.DevObjectType:=5 AND System.Devices.Aep.ProtocolId:=\"{E0CBF06C-CD8B-4647-BB8A-263B43F0F974}\""
+            )
+            .And()
+            .StartGroup()
+            .StartGroup()
+            .WriteString("System.Devices.Aep.IsPaired:=System.StructuredQueryType.Boolean#False")
+            .Or()
+            .WriteString("System.Devices.Aep.IsPaired:=System.StructuredQueryType.Boolean#True")
+            .EndGroup()
+            .Or()
+            .WriteString(
+                "System.Devices.Aep.Bluetooth.IssueInquiry:=System.StructuredQueryType.Boolean#False"
+            )
+            .EndGroup()
+            .GetString();
+    }
+
     internal static string CreateForBluetoothDevice(scoped ref DeviceId deviceId, bool isLe)
     {
         using var instance = Create(MinimumQuerySize);

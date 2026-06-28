@@ -7,6 +7,7 @@ using HBluetoothLib.Base.Models;
 using HBluetoothLib.Platform.Windows.Devices;
 using HBluetoothLib.Platform.Windows.EventMonitors;
 using HBluetoothLib.Platform.Windows.EventMonitors.Watchers;
+using HBluetoothLib.Platform.Windows.WinRT;
 using Windows.Devices.Bluetooth;
 using Windows.Devices.Enumeration;
 using Lock = DotNext.Threading.Lock;
@@ -41,11 +42,9 @@ internal sealed partial class DeviceDiscovery : EventMonitorObserver
 
         try
         {
-            _watcher ??= new(
-                _eventMonitor,
-                BluetoothDevice.GetDeviceSelectorFromPairingState(false),
-                OnDeviceEvent
-            );
+            var aqs = AqsBuilder.CreateForAnyBluetoothDevice();
+
+            _watcher ??= new(_eventMonitor, aqs, OnDeviceEvent, DeviceEventFilter);
 
             if (!_watcher.Start())
             {
@@ -147,11 +146,6 @@ internal sealed partial class DeviceDiscovery : EventMonitorObserver
         DeviceInformation deviceInformation
     )
     {
-        if (deviceInformation.Pairing.IsPaired)
-        {
-            return;
-        }
-
         if (
             DeviceData.FromDeviceInformation(
                 deviceInformation,
@@ -164,6 +158,9 @@ internal sealed partial class DeviceDiscovery : EventMonitorObserver
             eventMonitor.PublishDeviceEvent(eventAction, in deviceData);
         }
     }
+
+    private static bool DeviceEventFilter(DeviceInformation deviceInformation) =>
+        deviceInformation.Pairing.IsPaired;
 
     public override void AdapterEventHandler(
         EventAction action,

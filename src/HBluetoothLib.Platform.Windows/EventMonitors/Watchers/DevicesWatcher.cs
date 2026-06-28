@@ -14,6 +14,8 @@ internal delegate void DevicesWatcherDelegate(
     DeviceInformation deviceInformation
 );
 
+internal delegate bool DevicesFilterDelegate(DeviceInformation deviceInformation);
+
 internal sealed partial class DevicesWatcher : IDisposable
 {
     private readonly EventMonitor _eventMonitor;
@@ -23,6 +25,7 @@ internal sealed partial class DevicesWatcher : IDisposable
     private readonly Timer _stopTimer;
 
     private readonly DevicesWatcherDelegate _subscriber;
+    private readonly DevicesFilterDelegate _filter;
     private readonly Dictionary<string, DeviceInformation> _devices = [];
 
     private readonly QueuedLock _eventLock = new();
@@ -73,6 +76,17 @@ internal sealed partial class DevicesWatcher : IDisposable
         );
     }
 
+    internal DevicesWatcher(
+        EventMonitor eventMonitor,
+        string aqs,
+        DevicesWatcherDelegate subscriber,
+        DevicesFilterDelegate filter
+    )
+        : this(eventMonitor, aqs, subscriber)
+    {
+        _filter = filter;
+    }
+
     internal bool Start()
     {
         if (!_mre.WaitOne(TimeSpan.FromSeconds(1)))
@@ -114,7 +128,7 @@ internal sealed partial class DevicesWatcher : IDisposable
         _stopTimer.Start();
     }
 
-    internal CacheHolder CurrentDevicesCache() => new(_devices, _eventLock);
+    internal CacheHolder CurrentDevicesCache() => new(_devices, _filter, _eventLock);
 
     private void Watcher_Added(DeviceWatcher sender, DeviceInformation args)
     {
@@ -123,6 +137,9 @@ internal sealed partial class DevicesWatcher : IDisposable
         _devices[args.Id] = args;
 
         if (!ShouldPublishEvent)
+            return;
+
+        if (MustFilter(args))
             return;
 
         PushEvents(EventAction.Added, args);
@@ -142,6 +159,9 @@ internal sealed partial class DevicesWatcher : IDisposable
         if (!ShouldPublishEvent)
             return;
 
+        if (MustFilter(currentInfo))
+            return;
+
         PushEvents(EventAction.Updated, currentInfo);
     }
 
@@ -155,6 +175,9 @@ internal sealed partial class DevicesWatcher : IDisposable
         }
 
         if (!ShouldPublishEvent)
+            return;
+
+        if (MustFilter(currentInfo))
             return;
 
         PushEvents(EventAction.Removed, currentInfo);
@@ -202,6 +225,16 @@ internal sealed partial class DevicesWatcher : IDisposable
         _subscriber(_eventMonitor, eventAction, deviceInformation);
     }
 
+    private bool MustFilter(DeviceInformation deviceInformation)
+    {
+        if (_filter == null)
+        {
+            return false;
+        }
+
+        return _filter(deviceInformation);
+    }
+
     public void Dispose()
     {
         try
@@ -229,21 +262,27 @@ internal sealed partial class DevicesWatcher : IDisposable
 
     internal readonly ref struct CacheHolder(
         Dictionary<string, DeviceInformation> devices,
+        DevicesFilterDelegate filterDelegate,
         QueuedLock queuedLock
     ) : IDisposable
     {
         private readonly QueuedLock.Holder _holder = queuedLock.Acquire();
+        private readonly DevicesFilterDelegate _filter = filterDelegate;
 
         internal IEnumerable<DeviceInformation> GetCurrentDevices()
         {
-            return GetInfo(devices);
+            return GetInfo(_filter, devices);
 
             static IEnumerable<DeviceInformation> GetInfo(
+                DevicesFilterDelegate filter,
                 Dictionary<string, DeviceInformation> devices
             )
             {
                 foreach ((var _, var info) in devices)
                 {
+                    if (filter != null && filter(info))
+                        continue;
+
                     yield return info;
                 }
             }
