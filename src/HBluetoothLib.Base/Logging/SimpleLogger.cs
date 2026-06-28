@@ -2,6 +2,8 @@ namespace HBluetoothLib.Base.Logging;
 
 public static class SimpleLogger
 {
+#if DEBUG_LOG
+#warning Logging is enabled. Disable this feature on release.
     private static readonly string LogDirectory = Path.Combine(
         Directory.GetCurrentDirectory(),
         "logs"
@@ -10,9 +12,11 @@ public static class SimpleLogger
     private static readonly Lock StreamLock = new();
 
     private static FileStream _file;
+#endif
 
     public static void Log(string message, string level = "INFO")
     {
+#if DEBUG_EXCEPTIONS
         lock (StreamLock)
         {
             if (_file == null)
@@ -41,5 +45,6 @@ public static class SimpleLogger
                 // ignored
             }
         }
+#endif
     }
 }
